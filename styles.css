@@ -1044,3 +1044,98 @@ body::before {
 .more-hackathons[open] > summary { grid-row: 2; }
 .more-hackathons summary:hover, .more-hackathons summary:focus-visible { border-color: #ffd100; background: rgba(255,209,0,.07); }
 .site-link-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.project-card.adhikar-card {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  align-items: stretch;
+}
+.adhikar-card .project-visual {
+  aspect-ratio: auto;
+  min-height: 196px;
+  border-right: 1px solid rgba(218,223,229,.16);
+  border-bottom: 0;
+}
+.adhikar-card .project-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.adhikar-card .project-content p { min-height: 0; }
+.adhikar-card .tag-list { margin-bottom: 0; }
+.adhikar-dashboard {
+  display: grid;
+  width: 78%;
+  height: 76%;
+  grid-template-rows: auto auto 1fr;
+  align-items: center;
+  gap: .45rem;
+  padding: .68rem .78rem;
+  border: 1px solid rgba(174,180,189,.28);
+  border-radius: .75rem;
+  background: linear-gradient(145deg, rgba(32,36,42,.98), rgba(16,18,22,.98));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 24px rgba(0,0,0,.3);
+}
+.adhikar-dashboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  color: #aeb4bd;
+  font-size: .43rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.adhikar-dashboard-heading span:last-child { color: #ffd100; }
+.adhikar-search-bar {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .34rem .5rem;
+  border: 1px solid rgba(255,209,0,.28);
+  border-radius: .42rem;
+  color: #d9dde2;
+  background: rgba(16,18,22,.72);
+  font-size: .45rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.adhikar-search-dot {
+  width: .36rem;
+  height: .36rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #ffd100;
+  box-shadow: 0 0 8px rgba(255,209,0,.6);
+}
+.adhikar-modules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .35rem;
+  align-self: stretch;
+}
+.adhikar-modules span {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .12rem;
+  padding: .32rem .38rem;
+  border: 1px solid rgba(174,180,189,.2);
+  border-radius: .4rem;
+  background: linear-gradient(180deg, rgba(255,209,0,.1), rgba(255,255,255,.025));
+}
+.adhikar-modules b { color: #e8ebef; font-size: .44rem; font-weight: 700; line-height: 1.15; }
+.adhikar-modules i { color: #ffd100; font-size: .39rem; font-style: normal; line-height: 1.15; }
+@media (max-width: 680px) {
+  .project-card.adhikar-card { grid-template-columns: 1fr; }
+  .adhikar-card .project-visual {
+    aspect-ratio: 291 / 112;
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid rgba(218,223,229,.16);
+  }
+  .adhikar-dashboard { width: 82%; height: 78%; padding: .55rem .65rem; gap: .35rem; }
+  .adhikar-card .project-content { padding: 1.1rem 1.1rem 1.2rem; }
+  .adhikar-card .tag-list { margin-bottom: 1rem; }
+}
