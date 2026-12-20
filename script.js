@@ -58,6 +58,7 @@ filterButtons.forEach((button) => {
         (filter === 'circuit' && card.classList.contains('project-circuit'));
       card.hidden = !matches;
     });
+    recomputeLayoutMetrics();
   });
 });
 
@@ -122,36 +123,77 @@ copyEmailButton?.addEventListener('click', async () => {
   }, 2000);
 });
 
-/* Active nav link & subtle section reveal */
+/* Active nav link & subtle section reveal (cached metrics + rAF scroll) */
 const navLinks = Array.from(document.querySelectorAll('.primary-nav a[href^="#"]'));
 const trackedTargets = navLinks
   .map((link) => {
     const id = link.getAttribute('href')?.slice(1);
     const target = id ? document.getElementById(id) : null;
-    return target ? { link, target } : null;
+    return target ? { link, target, top: 0 } : null;
   })
   .filter(Boolean);
 
 const scrollProgressBar = document.querySelector('.scroll-progress');
+let cachedMaxScroll = 1;
+let activeNavLink = null;
+let scrollScheduled = false;
+
+function recomputeLayoutMetrics() {
+  cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  for (const item of trackedTargets) {
+    item.top = item.target.offsetTop;
+  }
+  updateActiveNav();
+}
 
 function updateActiveNav() {
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  scrollScheduled = false;
+  const y = window.scrollY;
+  const progress = Math.min(1, Math.max(0, y / cachedMaxScroll));
   scrollProgressBar?.style.setProperty('--scroll-progress', progress.toFixed(4));
 
-  const offset = window.scrollY + 140;
+  const offset = y + 140;
   let current = trackedTargets[0];
   for (const item of trackedTargets) {
-    if (item.target.offsetTop <= offset) current = item;
+    if (item.top <= offset) current = item;
   }
-  navLinks.forEach((link) => link.classList.remove('is-active'));
-  if (current && !current.link.classList.contains('nav-cta')) {
-    current.link.classList.add('is-active');
+  const nextLink = current && !current.link.classList.contains('nav-cta') ? current.link : null;
+  if (nextLink !== activeNavLink) {
+    activeNavLink?.classList.remove('is-active');
+    nextLink?.classList.add('is-active');
+    activeNavLink = nextLink;
   }
 }
 
-window.addEventListener('scroll', updateActiveNav, { passive: true });
-updateActiveNav();
+window.addEventListener(
+  'scroll',
+  () => {
+    if (!scrollScheduled) {
+      scrollScheduled = true;
+      requestAnimationFrame(updateActiveNav);
+    }
+  },
+  { passive: true }
+);
+
+let resizeScheduled = false;
+window.addEventListener(
+  'resize',
+  () => {
+    if (!resizeScheduled) {
+      resizeScheduled = true;
+      requestAnimationFrame(() => {
+        resizeScheduled = false;
+        recomputeLayoutMetrics();
+      });
+    }
+  },
+  { passive: true }
+);
+
+document.querySelector('.more-hackathons')?.addEventListener('toggle', recomputeLayoutMetrics);
+window.addEventListener('load', recomputeLayoutMetrics);
+recomputeLayoutMetrics();
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const revealTargets = document.querySelectorAll('.portfolio-stats, .projects-section, .interests-section, .journey-section, .contact-section');
@@ -174,15 +216,15 @@ if (!prefersReducedMotion && 'IntersectionObserver' in window) {
     el.classList.add('reveal-section');
     observer.observe(el);
   });
-}
 
-/* Pointer-tracking sheen on interactive cards */
-if (!prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
-  document.querySelectorAll('.project-card, .portfolio-stat-card, .hackathon-card, .education-card').forEach((card) => {
-    card.addEventListener('pointermove', (event) => {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-      card.style.setProperty('--my', `${event.clientY - rect.top}px`);
-    });
-  });
+  const heroSection = document.querySelector('.hero');
+  if (heroSection) {
+    const heroObserver = new IntersectionObserver(
+      (entries) => {
+        heroSection.classList.toggle('is-offscreen', !entries[0].isIntersecting);
+      },
+      { threshold: 0 }
+    );
+    heroObserver.observe(heroSection);
+  }
 }
